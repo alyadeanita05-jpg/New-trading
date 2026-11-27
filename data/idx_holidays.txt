@@ -1,0 +1,7 @@
+# Hari libur BEI (satu tanggal YYYY-MM-DD per baris). WAJIB diverifikasi dengan kalender resmi IDX
+# (idx.co.id -> Kalender Perdagangan). Hanya tanggal tetap yang pasti yang diisi di sini;
+# libur keagamaan (Imlek, Nyepi, Idul Fitri, Idul Adha, Waisak, dll) dan cuti bersama berubah tiap tahun,
+# jadi tambahkan sendiri dari SKB 3 Menteri / pengumuman BEI.
+2026-12-25  # Natal
+2027-01-01  # Tahun Baru
+2027-08-17  # Hari Kemerdekaan

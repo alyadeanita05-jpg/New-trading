@@ -1,0 +1,6 @@
+{
+  "as_of": "YYYY-MM-DD",
+  "global_sentiment": "isi ringkasan dari sumber terverifikasi (Fed, BI, harga komoditas)",
+  "sector_scores": {"Banking": 50},
+  "stock_scores": {}
+}

@@ -1,0 +1,15 @@
+# Salin ke config.yaml lalu sesuaikan. Hanya sertakan nilai yang ingin diubah (sisanya default dari kode).
+data:
+  provider: yahoo            # yahoo (tidak resmi) | csv (data/prices/<KODE>.csv)
+filters:
+  min_avg_value_idr: 5000000000
+risk:
+  capital_idr: 100000000
+  risk_per_trade_pct: 1.0
+  max_position_pct: 20
+costs:
+  buy_fee_pct: 0.15
+  sell_fee_pct: 0.25         # sesuaikan dengan tarif broker Anda
+ai:
+  enabled: true
+  model: claude-sonnet-5-5

@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+config.yaml
+data/cache/
+data/history.sqlite
+data/prices/
+.env
