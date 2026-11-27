@@ -55,3 +55,11 @@ def test_backtest_runs(csv_cfg):
     assert "overall" in out and out["warnings"]
     if out["overall"]["n_trades"]:
         assert out["overall"]["max_drawdown_pct"] <= 0
+
+
+def test_report_has_execution_plan(csv_cfg):
+    cfg, codes = csv_cfg
+    res = run_screen(cfg, codes, date(2026, 11, 27))
+    md = build_report(res, "Test", cfg)
+    if any(a.get("plan") and a["plan"].get("valid") for a in res["candidates"]):
+        assert "Waktu masuk" in md and "Waktu keluar" in md and "bukan jam" in md

@@ -65,6 +65,29 @@ def top_table(cands: list[dict], n: int) -> list[str]:
     return L + [""]
 
 
+SESI_BEI = ("Jam perdagangan BEI (verifikasi di idx.co.id): Senin-Kamis sesi 1 09.00-12.00, sesi 2 13.30-15.49; "
+            "Jumat sesi 1 09.00-11.30, sesi 2 14.00-15.49; pra-penutupan 15.50-16.00.")
+
+
+def execution_plan(a: dict) -> list[str]:
+    """Panduan waktu eksekusi berbasis aturan (bukan prediksi jam harga tercapai)."""
+    p = a.get("plan")
+    if not (p and p.get("valid")):
+        return []
+    lo, hi = p["holding_days"]
+    if a["decision"] == "BUY":
+        buy = ("Pasang **limit buy** di entry (zona alternatif sebagai batas bawah). Hindari 15 menit pertama (09.00-09.15, spread dan gejolak tinggi); "
+               "waktu wajar: 09.15-11.30 atau 13.30-15.30. Jika harga pembukaan sudah lebih dari 0.5 ATR di atas entry, **jangan dikejar**.")
+    else:
+        buy = ("**Belum masuk.** Tunggu konfirmasi: close harian di atas entry (dengan volume). Cek setelah penutupan 16.00, "
+               "lalu pasang limit buy di hari bursa berikutnya mulai 09.15.")
+    return [f"- **Waktu masuk:** {buy}",
+            f"- **Waktu keluar:** target ditentukan **harga, bukan jam**. Setelah terisi, pasang limit jual TP1 (jual sebagian) dan TP2; order BEI berlaku harian, jadi pasang ulang tiap pagi kecuali broker punya order otomatis. "
+            f"Stop loss dinilai dari **close harian**: jika close < {fmt(p['stop'])}, jual di hari berikutnya setelah 09.15 (atau pakai stop/conditional order broker). "
+            f"Jika belum kena TP/SL, evaluasi keluar paling lambat di hari bursa ke-{hi} setelah masuk (estimasi {lo}-{hi} hari).",
+            f"- _{SESI_BEI}_"]
+
+
 def detail(a: dict) -> list[str]:
     L = [f"### {a['code']}: {a['decision']} ({a['setup']})", "",
          f"- **Harga terakhir:** {fmt(a['last'])} (data {a['as_of']}); tren {a['trend']}, mingguan {a['weekly']}; RSI {a.get('rsi', 0):.0f}; volume {a.get('vol_ratio', 0):.1f}x rata-rata",
@@ -77,6 +100,7 @@ def detail(a: dict) -> list[str]:
               f"- **Holding:** {p['holding_days'][0]}-{p['holding_days'][1]} hari bursa",
               f"- **Dasar level:** stop di bawah support {fmt(p['nearest_support'])} dikurangi buffer ATR; target kelipatan risiko (1.5R/2.5R)",
               f"- **Pembatalan:** {p.get('invalidation', '-')}"]
+        L += execution_plan(a)
         pos = a.get("position")
         if pos and pos["shares"]:
             L.append(f"- **Contoh ukuran posisi:** {pos['lots']} lot (Rp {pos['position_value']:,.0f}); rugi maks bila SL {pos['max_loss_if_stopped']:,.0f} ({pos['risk_pct_of_capital']:.2f}% modal)")

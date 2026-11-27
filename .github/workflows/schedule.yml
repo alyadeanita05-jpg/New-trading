@@ -9,6 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       session: {description: "premarket | intraday | closing", default: "closing"}
+      force: {description: "true = abaikan cek hari bursa (uji coba di akhir pekan/libur)", default: "false"}
 permissions:
   contents: write
 jobs:
@@ -33,9 +34,10 @@ jobs:
           echo "session=$S" >> "$GITHUB_OUTPUT"
       - name: Jalankan
         run: |
+          F=""; [ "${{ github.event.inputs.force }}" = "true" ] && F="--force"
           if [ "${{ steps.s.outputs.session }}" = "intraday" ]; then python -m idx_analyst monitor
           else
-            python -m idx_analyst screen --session ${{ steps.s.outputs.session }}
+            python -m idx_analyst screen --session ${{ steps.s.outputs.session }} $F
             python -m idx_analyst evaluate
           fi
       - name: Simpan laporan
