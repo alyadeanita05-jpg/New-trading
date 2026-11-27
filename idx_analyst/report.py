@@ -14,6 +14,32 @@ def fmt(x, nd=0):
     return "-" if x is None else f"{x:,.{nd}f}"
 
 
+def action_summary(result: dict) -> list[str]:
+    """Ringkasan paling atas: apa yang dilakukan hari ini (BUY / WAIT / tidak ada)."""
+    L = ["## Ringkasan Aksi Hari Ini", ""]
+    buys = [a for a in result["candidates"] if a["decision"] == "BUY" and a.get("plan") and a["plan"].get("valid")]
+    waits = [a for a in result["candidates"] if a["decision"] == "WAIT"]
+    if buys:
+        L += ["**BUY: pasang limit order mulai 09.15 (bukan di pembukaan)**", "",
+              "| Kode | Beli di | Lot | SL | TP1 | TP2 | R/R | Holding | Skor |", "|------|---------|-----|----|-----|-----|-----|---------|------|"]
+        for a in buys[:3]:
+            p, pos = a["plan"], a.get("position") or {}
+            L.append(f"| **{a['code']}** | {fmt(p['entry'])} | {pos.get('lots', '-')} | {fmt(p['stop'])} | {fmt(p['tp1'])} | {fmt(p['tp2'])} | "
+                     f"{p['rr_tp2']:.1f} | {p['holding_days'][0]}-{p['holding_days'][1]} hari | {a['score']['score']:.0f} ({a['score']['coverage_pct']}%) |")
+        L.append("")
+    else:
+        L += ["**Tidak ada setup BUY yang terkonfirmasi hari ini. Tidak masuk posisi baru.**", ""]
+    if waits:
+        L += ["**WAIT: belum masuk, pantau saja**", ""]
+        for a in waits[:6]:
+            p = a.get("plan") if a.get("plan") and a["plan"].get("valid") else None
+            cond = f"masuk jika close harian > {fmt(p['entry'])}" if p else "level belum memadai, tunggu setup lebih jelas"
+            L.append(f"- {a['code']} ({a['setup']}): {cond}")
+        L.append("")
+    L += ["**Checklist:** (1) cek lot sesuai modal Anda, (2) setelah terisi pasang limit TP1/TP2 dan catat SL, (3) SL dinilai dari close harian, (4) jangan kejar harga di atas zona entry.", ""]
+    return L
+
+
 def market_overview(index_df: pd.DataFrame | None, result: dict, macro: dict, ff: dict) -> list[str]:
     L = ["## A. Market Overview", ""]
     if index_df is not None and len(index_df) > 210:
@@ -125,6 +151,7 @@ def build_report(result: dict, session: str, cfg: dict, index_df=None, macro=Non
          f"Tidak lolos filter {len(result['filtered_out'])} | Error data {len(result['errors'])}", "", DISCLAIMER, ""]
     if result["stale_cache"]:
         L += [f"> Peringatan: {len(result['stale_cache'])} saham memakai cache lama karena sumber data gagal: {', '.join(result['stale_cache'][:10])}", ""]
+    L += action_summary(result)
     L += market_overview(index_df, result, macro or {}, ff or {})
     L += top_table(result["candidates"], top)
     L += ["## C. Detailed Stock Analysis", ""]

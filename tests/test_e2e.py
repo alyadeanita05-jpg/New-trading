@@ -63,3 +63,9 @@ def test_report_has_execution_plan(csv_cfg):
     md = build_report(res, "Test", cfg)
     if any(a.get("plan") and a["plan"].get("valid") for a in res["candidates"]):
         assert "Waktu masuk" in md and "Waktu keluar" in md and "bukan jam" in md
+
+
+def test_report_action_summary_first(csv_cfg):
+    cfg, codes = csv_cfg
+    md = build_report(run_screen(cfg, codes, date(2026, 11, 27)), "Test", cfg)
+    assert md.index("## Ringkasan Aksi Hari Ini") < md.index("## A. Market Overview")
